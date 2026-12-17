@@ -90,9 +90,9 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surfa
   <a href="backlog.html" aria-current="page">Backlog</a>
 </nav>
 <div class="wrap">
-  <div class="eyebrow">Inhalation SQL Workbench · status on 21 October 2026</div>
+  <div class="eyebrow">Inhalation SQL Workbench · status on 18 December 2026</div>
   <h1>What to build or improve next</h1>
-  <p class="lede">Work list that came out of building the first version. Each item says what to do, why it matters and roughly how much work it takes (S = a few hours, M = about a day, L = several days).</p>
+  <p class="lede">Work list that came out of building the project, and what has been closed since. Each item says what to do, why it matters and roughly how much work it takes (S = a few hours, M = about a day, L = several days).</p>
 
   <div class="summary" role="group" aria-label="Filter by priority">
     <button class="filter" type="button" data-p="all" aria-pressed="true">All <b id="c-all"></b></button>
@@ -107,18 +107,14 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surfa
     <ul class="items">
       <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Split combinations in FDA names</span><span class="effort">M</span>
         <span class="why">Many of the 215 unlinked names are combinations in a single field ("A, B", "A || B", "A AND B"). This needs a many-to-many bridge table (product → components) and a new count of unlinked names.</span></li>
-      <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Manual spot check of the FDA → ChEMBL link</span><span class="effort">S</span>
-        <span class="why">Check 50 random rows per method and estimate the error rate. This is the number that makes the "inhaled" group credible.</span></li>
-      <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Source attribution inside the app</span><span class="effort">S</span>
-        <span class="why">ChEMBL is licensed under CC BY-SA 3.0 and must be credited; openFDA must be named as a source. The README and DATA_LICENSE.md already do this; the app pages should show it too.</span></li>
+      <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Judge the random sample of oral name matches</span><span class="effort">S</span>
+        <span class="why">The inhaled side of the FDA → ChEMBL link was reviewed in full (see Done). For the oral group a random sample of 139 matches was drawn (<code>reports/name_match_audit.csv</code>), but its verdict column is still empty, so the error rate of the oral matches is not estimated yet.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">European source for routes of administration</span><span class="effort">M</span>
         <span class="why">openFDA covers the US market. EMA data on authorised medicines would add inhaled drugs approved in Europe, closer to the context of European companies.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">More respiratory targets</span><span class="effort">S</span>
         <span class="why">Beyond PDE4: the β2-adrenergic receptor, the muscarinic M3 receptor and the glucocorticoid receptor. This allows comparing different inhaled therapeutic classes.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">One command for the whole pipeline, and pipeline tests</span><span class="effort">M</span>
-        <span class="why">A <code>run_pipeline.py</code> script and pytest tests on <code>strip_salts</code>, on name linking and on the expected table counts. Today CI checks only the app statistics.</span></li>
-      <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Charge and ionisation of the molecules</span><span class="effort">M</span>
-        <span class="why">The ChEMBL 37 API does not return logD, pKa or molecular species (the columns are always empty). For inhaled drugs charge matters: many anticholinergics are quaternary ammonium compounds. Calculate formal charge and ionisable groups with RDKit.</span></li>
+        <span class="why">A <code>run_pipeline.py</code> script and pytest tests on <code>strip_salts</code>, on name linking and on the expected table counts. Today CI checks the app statistics, the charge rules and the numbers of the Rule of 5 case study, not the pipeline steps.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">RDKit for descriptors and scaffolds</span><span class="effort">M</span>
         <span class="why">RDKit is already used for the structural motifs. Next: validate the SMILES, recalculate the descriptors that today come from ChEMBL, and group compounds by scaffold (Bemis-Murcko).</span></li>
       <li class="item" data-p="low"><span class="prio low">Low</span><span class="what">Incremental download with hash comparison</span><span class="effort">S</span>
@@ -130,12 +126,10 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surfa
 
   <section class="area">
     <h2>Cleaning and statistical analysis</h2>
-    <p class="area-note">The next phase of the project, in Python with pandas.</p>
+    <p class="area-note">Covers cleaning.py and the analysis scripts.</p>
     <ul class="items">
       <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Manual review of inhaled drugs without an ATC code</span><span class="effort">S</span>
         <span class="why">7 molecules in the inhaled group have no ATC code and escape rules M3-M6. Pentetic acid (DTPA) acts systemically and should probably be excluded: this needs a documented rule, not a manual deletion.</span></li>
-      <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Statistical comparison of inhaled vs oral drugs</span><span class="effort">M</span>
-        <span class="why">Mann-Whitney test for each property, effect sizes, bootstrap confidence intervals and correction for multiple comparisons. With 46 inhaled drugs the effect size matters more than the p-value.</span></li>
       <li class="item" data-p="high"><span class="prio high">High</span><span class="what">Explainable inhalability score</span><span class="effort">M</span>
         <span class="why">A few rules or a simple logistic regression. Required check: budesonide, formoterol and tiotropium must get a high score.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Application to PDE4 compounds</span><span class="effort">M</span>
@@ -153,16 +147,12 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surfa
         <span class="why">The app uses the asm.js build of sql.js. The WebAssembly build is faster but needs the .wasm file published next to the page.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Queries in a Web Worker</span><span class="effort">M</span>
         <span class="why">A long query currently blocks the page. In a worker the interface stays responsive and a "Stop" button can be added.</span></li>
-      <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">History and saved queries</span><span class="effort">S</span>
-        <span class="why">Find recent queries again and name the ones that are useful for the analysis.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Regression and more charts</span><span class="effort">M</span>
         <span class="why">Trend line with R² on scatter plots, scatter matrix, 2D density. Descriptive statistics, correlations, PCA and group tests are already in the statistics panel.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Clustering (k-means) on PCA scores</span><span class="effort">M</span>
         <span class="why">Group molecules by chemical profile and see whether inhaled drugs form a cluster of their own. To be validated against scikit-learn, like the PCA.</span></li>
       <li class="item" data-p="low"><span class="prio low">Low</span><span class="what">Bootstrap confidence intervals in the app</span><span class="effort">S</span>
-        <span class="why">For medians and effect sizes of small groups (46 inhaled drugs). Today they are planned for notebook 03.</span></li>
-      <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Chemical structure in the tooltip</span><span class="effort">M</span>
-        <span class="why">Draw the molecule from its SMILES when hovering over a point. For a pharma audience this makes the charts readable at once.</span></li>
+        <span class="why">For medians and effect sizes of small groups (46 inhaled drugs). Today bootstrap intervals exist only for the time-trend correlations, in <code>src/explore_trends.py</code>; the group comparison reports effect sizes without intervals.</span></li>
       <li class="item" data-p="medium"><span class="prio medium">Medium</span><span class="what">Results of several statements in tabs</span><span class="effort">S</span>
         <span class="why">With several queries separated by semicolons, only the last result is shown today.</span></li>
       <li class="item" data-p="low"><span class="prio low">Low</span><span class="what">Chart export</span><span class="effort">S</span>
@@ -183,7 +173,15 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surfa
       <li><strong>Data dictionary</strong> (<code>data-dictionary.html</code>, generated by <code>src/build_data_dictionary.py</code>): every table and column explained, with fill rates, value ranges, join match rates and runnable example queries; the build stops if a column lacks an explanation.</li>
       <li><strong>Statistics panel in the app</strong>: descriptive statistics, correlations, PCA with biplot and saving to <code>pca_scores</code>, Mann-Whitney and Kruskal-Wallis with Holm correction and effect sizes. Calculations validated against numpy/scipy (<code>tests/validate_stats.py</code>, 40 checks).</li>
       <li><strong>Time trends and structural motifs</strong> (<code>src/explore_trends.py</code>, <code>src/explore_chemistry.py</code>): lipophilicity over approval years, fluorination, quaternary ammonium, PDE4 selectivity and catechol diether trends.</li>
-      <li><strong>Public GitHub repository</strong> with a README built around the question, MIT and CC BY-SA 3.0 licences, CI that runs the statistics validation, and this site on GitHub Pages.</li>
+      <li><strong>Public GitHub repository</strong> with a README built around the question, MIT and CC BY-SA 3.0 licences, CI, and this site on GitHub Pages.</li>
+      <li><strong>Inhaled vs oral comparison with a sensitivity analysis</strong> (<code>src/compare_inhaled_oral.py</code>): Mann-Whitney test for each property with the rank-biserial correlation as effect size and Holm correction, repeated on eight subsets of the inhaled group (airway drugs only, each class left out, and others). Only H-bond donors and QED survive the restriction to airway drugs, and the case study says so.</li>
+      <li><strong>Charge state of every molecule</strong> (<code>src/compute_charge.py</code>, table <code>molecule_charge</code>, tests in <code>tests/validate_charge.py</code>): ChEMBL 37 returns no ionisation data, so the charge class is derived with RDKit. A permanent positive charge is enriched in inhaled drugs (10.9% vs 2.2%), and one per-class lipophilicity figure was withdrawn because ALogP has no meaning for quaternary ammonium compounds.</li>
+      <li><strong>Audit of the FDA → ChEMBL name matching</strong> (<code>src/audit_name_matching.py</code>): all 76 ingredient names on FDA inhalation products were reviewed one by one against the molecule they were assigned, none wrong; the verdicts are in <code>data/name_match_verdicts.csv</code> and are re-checked on every run. One wrong match outside the analysis set was found and is reported. The oral group was not reviewed in full (see the open item above).</li>
+      <li><strong>Fact check of both case studies</strong> (<code>src/case_study_fact_check.py</code>, <code>src/pde4_fact_check.py</code>): every number written on the two pages is listed with the value the page states and recomputed, 181 and 75 claims. CI runs the first one on every push to main and on pull requests.</li>
+      <li><strong>PDE4 chemical space case study</strong> (<code>src/pde4_chemical_space.py</code>): 5,211 inhibitors grouped into eight families with Morgan fingerprints, PCA and k-means, an interactive t-SNE map and robustness tests.</li>
+      <li><strong>Working cases in the workbench</strong>: SQL, notes and chart settings are saved automatically per case, so queries can be named and found again.</li>
+      <li><strong>Chemical structure in the chart tooltip</strong>: hovering or tapping a point of a scatter or PCA plot draws the molecule from its SMILES.</li>
+      <li><strong>Source attribution in the app</strong>: ChEMBL (CC BY-SA 3.0) and openFDA are credited in the workbench, the case studies, the data dictionary and the pipeline page.</li>
       <li><strong>English interface</strong> for the app, the explanation pages, the cleaning ledger and notebook 02.</li>
     </ul>
   </section>

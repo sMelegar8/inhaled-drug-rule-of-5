@@ -66,11 +66,14 @@ polar inhaled antibiotics, sugars and chelators.
   Kruskal-Wallis, Holm correction, PCA, effect sizes.
 - **Cheminformatics**: structural motifs with RDKit SMARTS patterns.
 - **A browser app with tested statistics**: the statistics in `app/stats.js` are checked
-  against numpy, pandas and scipy on the real dataset in CI.
+  against numpy, pandas and scipy on the real dataset in CI. The charge rules have their
+  own tests (`tests/validate_charge.py`).
 - **Pages that are checked, not trusted**: each case study has a fact-check script
   (`src/case_study_fact_check.py`, `src/pde4_fact_check.py`) that lists every number the
-  page states, recomputes it, and fails if any has drifted — 179 and 75 claims. It also
-  warns when a claim still checks a value that has been removed from the page.
+  page states, recomputes it, and fails if any has drifted: 181 and 75 claims. It also
+  warns when a claim still checks a value that has been removed from the page. CI runs the
+  first one on every push to main and on pull requests, from the database shipped with the app; the PDE4 one needs the
+  raw download (article titles) and runs locally.
 - **Descriptors checked against the chemistry**: ChEMBL 37 returns no ionisation data, so
   `src/compute_charge.py` derives the charge state with RDKit. Inhaled drugs turn out to be far
   less often neutral than oral ones (23.9% vs 43.2%) and five times more often permanently
@@ -149,10 +152,11 @@ python src/case_study_fact_check.py # re-check every number on the Rule of 5 pag
 python src/explore_trends.py        # time trends -> reports/
 python src/explore_chemistry.py     # structural trends (RDKit) -> reports/
 python tests/validate_stats.py      # app statistics vs numpy/pandas/scipy
+python tests/validate_charge.py     # charge rules on molecules with a known answer
 python -m http.server 8000 -d app   # then open http://localhost:8000
 ```
 
-The test and the app also work without the download: they use the database shipped in
+The tests and the app also work without the download: they use the database shipped in
 `app/`.
 
 ## Project structure
@@ -163,7 +167,7 @@ sql/        table definitions with column comments
 notebooks/  cleaning notebook (02_data_cleaning.ipynb), executed with outputs
 reports/    result tables, cleaning ledger and figures
 app/        static SQL workbench (index.html, stats.js) and explanation pages
-tests/      validation of the app statistics against scipy
+tests/      validation of the app statistics against scipy, and of the charge rules
 ```
 
 ## Limitations

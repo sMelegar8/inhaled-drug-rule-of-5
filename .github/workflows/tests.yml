@@ -22,8 +22,23 @@ jobs:
         with:
           node-version: "22"
       - name: Install dependencies
-        run: pip install "numpy>=2.0" "pandas>=3.0" "scipy>=1.13"
+        run: pip install "numpy>=2.0" "pandas>=3.0" "scipy>=1.13" "matplotlib>=3.9" "scikit-learn>=1.5" "rdkit>=2024.9"
       - name: Check that the scripts compile
         run: python -m compileall -q src tests
       - name: Validate app statistics against numpy, pandas and scipy
         run: python tests/validate_stats.py
+      - name: Validate the charge rules on molecules with a known answer
+        run: python tests/validate_charge.py
+      - name: Unpack the database shipped with the app
+        run: |
+          python - <<'PY'
+          import base64, gzip, pathlib
+          shipped = pathlib.Path("app/pharma_inhalation.sqlite.gz.b64.txt")
+          built = pathlib.Path("data/processed/pharma_inhalation.sqlite")
+          built.parent.mkdir(parents=True, exist_ok=True)
+          built.write_bytes(gzip.decompress(base64.b64decode(shipped.read_bytes())))
+          PY
+      - name: Recompute every number stated on the Rule of 5 case study
+        env:
+          MPLBACKEND: Agg
+        run: python src/case_study_fact_check.py
